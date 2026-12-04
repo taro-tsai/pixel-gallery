@@ -35,13 +35,16 @@ export async function ensureProfile(user) {
         avatar_url: meta.avatar_url || null,
         gallery_slug: slug,
       },
-      { onConflict: 'id' }
+      { onConflict: 'id', ignoreDuplicates: true }
     )
     .select('*')
-    .single()
+    .maybeSingle()
 
   if (insertErr) throw insertErr
-  return created
+  if (created) return created
+  const { data, error } = await db.from('profiles').select('*').eq('id', user.id).single()
+  if (error) throw error
+  return data
 }
 
 /**
@@ -196,4 +199,12 @@ export async function removeWallItem(wallItemId) {
   const db = ensureClient()
   const { error } = await db.from('wall_items').delete().eq('id', wallItemId)
   if (error) throw error
+}
+
+export async function updateProfile(id, name, avatar, pixels) {
+  const { data, error } = await ensureClient().from('profiles')
+    .update({ display_name: name, avatar_url: avatar, avatar_pixels: pixels, profile_ready: true })
+    .eq('id', id).select('*').single()
+  if (error) throw error
+  return data
 }

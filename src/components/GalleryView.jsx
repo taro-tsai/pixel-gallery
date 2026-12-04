@@ -97,7 +97,7 @@ export default function GalleryView({
           <p className="mb-4 text-sm text-rose-300">{error}</p>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/explore')}
             className="rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
           >
             回到探索畫廊
@@ -189,7 +189,7 @@ export default function GalleryView({
           </div>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/explore')}
             className="rounded-lg bg-amber-400/20 px-3 py-1 font-semibold text-amber-200 hover:bg-amber-400/30"
           >
             逛逛別人的畫廊 →

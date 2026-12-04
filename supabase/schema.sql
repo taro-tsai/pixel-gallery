@@ -8,6 +8,8 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '像素創作者',
   avatar_url text,
+  profile_ready boolean not null default false,
+  avatar_pixels jsonb check (avatar_pixels is null or (jsonb_typeof(avatar_pixels) = 'array' and jsonb_array_length(avatar_pixels) = 1024)),
   gallery_slug text unique not null,
   created_at timestamptz not null default now()
 );
@@ -20,7 +22,7 @@ create table if not exists public.artworks (
   pixels jsonb not null,
   created_at timestamptz not null default now(),
   constraint artworks_pixels_length check (
-    jsonb_typeof(pixels) = 'array' and jsonb_array_length(pixels) = 256
+    jsonb_typeof(pixels) = 'array' and jsonb_array_length(pixels) in (256, 1024)
   )
 );
 
@@ -37,7 +39,7 @@ create table if not exists public.wall_items (
   -- 核心規則：強制不可把自己的作品掛到自己的畫廊
   constraint no_self_hang check (gallery_owner_id <> author_id),
   constraint wall_items_pixels_length check (
-    jsonb_typeof(pixels) = 'array' and jsonb_array_length(pixels) = 256
+    jsonb_typeof(pixels) = 'array' and jsonb_array_length(pixels) in (256, 1024)
   )
 );
 

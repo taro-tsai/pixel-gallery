@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import ProfileSettings from './components/ProfileSettings'
 import BackpackView from './components/BackpackView'
 import ExploreView from './components/ExploreView'
 import GalleryView from './components/GalleryView'
@@ -21,6 +22,7 @@ export default function App() {
   const [route, setRoute] = useState(getHashRoute)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [loadError, setLoadError] = useState('')
   const [authLoading, setAuthLoading] = useState(true)
   const [myArtworks, setMyArtworks] = useState([])
   const [artworksLoading, setArtworksLoading] = useState(false)
@@ -47,34 +49,40 @@ export default function App() {
 
     let mounted = true
 
-    async function syncUser(sessionUser) {
-      if (!mounted) return
-      setUser(sessionUser || null)
-      if (!sessionUser) {
-        setProfile(null)
-        setMyArtworks([])
-        setAuthLoading(false)
-        return
-      }
-      try {
-        const prof = await ensureProfile(sessionUser)
-        if (mounted) setProfile(prof)
-        setArtworksLoading(true)
-        const arts = await fetchMyArtworks(sessionUser.id)
-        if (mounted) setMyArtworks(arts)
-      } catch (err) {
-        console.error('同步使用者資料失敗:', err)
-      } finally {
-        if (mounted) {
-          setArtworksLoading(false)
-          setAuthLoading(false)
-        }
-      }
-    }
+    let activeId
+    let generation = 0
 
-    supabase.auth.getSession().then(({ data }) => {
-      syncUser(data.session?.user ?? null)
-    })
+    // Leave the auth callback before issuing authenticated database requests.
+    function syncUser(sessionUser) {
+      const id = sessionUser?.id || null
+      if (!mounted || id === activeId) return
+      activeId = id
+      const current = ++generation
+      const active = () => mounted && generation === current
+      setUser(sessionUser || null)
+      setProfile(null)
+      setMyArtworks([])
+      setEditingArtwork(null)
+      setLoadError('')
+      setAuthLoading(Boolean(id))
+      setArtworksLoading(Boolean(id))
+      if (!id) return
+      setTimeout(async () => {
+        if (!active()) return
+        try {
+          const prof = await ensureProfile(sessionUser)
+          if (!active()) return
+          setProfile(prof)
+          setAuthLoading(false)
+          const arts = await fetchMyArtworks(id)
+          if (active()) setMyArtworks(arts)
+        } catch (err) {
+          if (active()) setLoadError(err.message || '資料載入失敗')
+        } finally {
+          if (active()) { setArtworksLoading(false); setAuthLoading(false) }
+        }
+      }, 0)
+    }
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       syncUser(session?.user ?? null)
@@ -86,8 +94,17 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const target = sessionStorage.getItem('pixel-login-route')
+    if (user && target) {
+      sessionStorage.removeItem('pixel-login-route')
+      if (target.startsWith('/')) navigate(target)
+    }
+  }, [user, navigate])
+
   const handleSignIn = async () => {
     if (!supabase) return
+    if (route.startsWith('/')) sessionStorage.setItem('pixel-login-route', route)
     const redirectTo = `${window.location.origin}${window.location.pathname}`
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -140,6 +157,8 @@ export default function App() {
 
   const galleryMatch = route.match(/^\/gallery\/([^/]+)/)
 
+  const slug = galleryMatch ? decodeURIComponent(galleryMatch[1]) : route === '/' && profile?.gallery_slug
+  const settings = user && profile && (!profile.profile_ready || route === '/settings')
   return (
     <div className="flex min-h-screen flex-col bg-slate-950">
       <Navbar
@@ -153,9 +172,17 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {galleryMatch ? (
+        {authLoading ? <p className="p-8">載入中…</p> : loadError ? (
+          <div role="alert" className="p-8">{loadError} <button className="secondary" onClick={() => window.location.reload()}>重試</button></div>
+        ) : settings ? (
+          <ProfileSettings key={user.id} user={user} profile={profile} onSaved={next => {
+            setProfile(next)
+            if (route === '/settings') navigate('/')
+          }}/>
+        ) : slug ? (
           <GalleryView
-            slug={decodeURIComponent(galleryMatch[1])}
+            key={slug}
+            slug={slug}
             user={user}
             myArtworks={myArtworks}
             onRequireLogin={handleSignIn}
@@ -184,22 +211,25 @@ export default function App() {
               setEditingArtwork(null)
               navigate('/studio')
             }}
-            onGoToExplore={() => navigate('/')}
+            onGoToExplore={() => navigate('/explore')}
             onRequireLogin={handleSignIn}
           />
-        ) : (
+        ) : route === '/explore' ? (
           <ExploreView
             user={user}
             profile={profile}
             navigate={navigate}
             onRequireLogin={handleSignIn}
           />
+        ) : (
+          <section className="mx-auto max-w-lg p-8 text-center">
+            <h1 className="mb-4 text-2xl font-bold">我的畫廊</h1>
+            <button className="primary" onClick={handleSignIn}>使用 Google 登入</button>
+          </section>
         )}
       </main>
 
-      <footer className="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
-        像素畫廊 — 16×16 點陣創作與跨畫廊交換牆
-      </footer>
+
     </div>
   )
 }

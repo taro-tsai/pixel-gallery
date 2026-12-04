@@ -61,7 +61,7 @@ export default function HangArtworkModal({
         {artworks.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-8 text-center">
             <p className="mb-3 text-sm text-slate-300">
-              你的畫稿背包目前是空的，先去畫一張 16×16 像素圖吧！
+              你的畫稿背包目前是空的，先去畫一張 32×32 像素圖吧！
             </p>
             <button
               type="button"

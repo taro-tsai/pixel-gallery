@@ -13,15 +13,19 @@ import {
 } from 'lucide-react'
 import {
   createEmptyPixels,
+  editorPixels,
   GRID_SIZE,
   RETRO_PALETTE_32,
 } from '../constants/palette'
 import { exportPixelsToPng, floodFill } from '../utils/pixelExport'
+import ColorPicker from './ColorPicker'
 import PixelPreview from './PixelPreview'
 
 const DRAFT_STORAGE_KEY = 'pixel_gallery_studio_draft_v1'
 
 export default function PixelStudio({
+  avatarMode = false,
+  initialPixels,
   user,
   editingArtwork,
   onClearEditing,
@@ -30,13 +34,14 @@ export default function PixelStudio({
   onSavedNavigateBackpack,
 }) {
   const [pixels, setPixels] = useState(() => {
-    if (editingArtwork?.pixels) return editingArtwork.pixels
+    if (avatarMode) return editorPixels(initialPixels)
+    if (editingArtwork?.pixels) return editorPixels(editingArtwork.pixels)
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed.pixels) && parsed.pixels.length === 256) {
-          return parsed.pixels
+        if (Array.isArray(parsed.pixels)) {
+          return editorPixels(parsed.pixels)
         }
       }
     } catch {
@@ -46,6 +51,7 @@ export default function PixelStudio({
   })
 
   const [title, setTitle] = useState(() => {
+    if (avatarMode) return ''
     if (editingArtwork?.title) return editingArtwork.title
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY)
@@ -71,7 +77,7 @@ export default function PixelStudio({
   // 當從畫稿背包載入編輯作品時同步畫布
   useEffect(() => {
     if (editingArtwork) {
-      setPixels(editingArtwork.pixels)
+      setPixels(editorPixels(editingArtwork.pixels))
       setTitle(editingArtwork.title)
       setHistory([])
       setRedoStack([])
@@ -80,7 +86,7 @@ export default function PixelStudio({
 
   // 自動暫存草稿到本機，未登入也不會遺失
   useEffect(() => {
-    if (!editingArtwork) {
+    if (!avatarMode && !editingArtwork) {
       try {
         localStorage.setItem(
           DRAFT_STORAGE_KEY,
@@ -90,7 +96,7 @@ export default function PixelStudio({
         // ignore quota error
       }
     }
-  }, [pixels, title, editingArtwork])
+  }, [pixels, title, editingArtwork, avatarMode])
 
   const pushHistory = (prevPixels) => {
     setHistory((h) => [...h.slice(-39), prevPixels])
@@ -98,7 +104,7 @@ export default function PixelStudio({
   }
 
   const applyCellAction = (index, isInitialClick = false) => {
-    if (index < 0 || index >= 256) return
+    if (index < 0 || index >= pixels.length) return
 
     if (tool === 'eyedropper') {
       const picked = pixels[index]
@@ -190,7 +196,7 @@ export default function PixelStudio({
   const handleClear = () => {
     const hasAny = pixels.some(Boolean)
     if (!hasAny) return
-    if (!window.confirm('確定要清空目前 16×16 畫布嗎？')) return
+    if (!window.confirm('確定要清空目前 32×32 畫布嗎？')) return
     pushHistory(pixels)
     setPixels(createEmptyPixels())
   }
@@ -214,6 +220,7 @@ export default function PixelStudio({
         pixels,
         editingId: editingArtwork?.id || null,
       })
+      if (avatarMode) return
       if (!editingArtwork) {
         localStorage.removeItem(DRAFT_STORAGE_KEY)
         setPixels(createEmptyPixels())
@@ -244,10 +251,10 @@ export default function PixelStudio({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      {!avatarMode && <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-white">
-            {editingArtwork ? `編輯畫稿：${editingArtwork.title}` : '16×16 像素畫室'}
+            {editingArtwork ? `編輯畫稿：${editingArtwork.title}` : '32×32 像素畫室'}
           </h1>
           <p className="text-sm text-slate-400">
             畫完存入「我的畫稿背包」，就能點進別人的專屬畫廊連結掛上去交換囉！
@@ -268,8 +275,9 @@ export default function PixelStudio({
         )}
       </div>
 
+      }
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        {/* 左側：16x16 畫布與工具列 */}
+        {/* 左側：32x32 畫布與工具列 */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6">
           {/* 工具列 */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -337,7 +345,7 @@ export default function PixelStudio({
             </div>
           </div>
 
-          {/* 16x16 畫布本體 */}
+          {/* 32x32 畫布本體 */}
           <div className="flex justify-center">
             <div
               ref={gridRef}
@@ -345,7 +353,7 @@ export default function PixelStudio({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="checkerboard grid aspect-square w-full max-w-[448px] touch-none select-none grid-cols-16 overflow-hidden rounded-xl border-2 border-slate-700 shadow-2xl"
+              className="checkerboard grid aspect-square w-full max-w-[448px] touch-none select-none grid-cols-32 overflow-hidden rounded-xl border-2 border-slate-700 shadow-2xl"
             >
               {pixels.map((color, idx) => (
                 <div
@@ -398,6 +406,10 @@ export default function PixelStudio({
                 )
               })}
             </div>
+            <ColorPicker color={selectedColor} onApply={(color) => {
+              setSelectedColor(color)
+              if (tool !== 'bucket') setTool('pencil')
+            }} />
           </div>
 
           {/* 即時縮圖預覽 */}
@@ -416,13 +428,13 @@ export default function PixelStudio({
             <div className="flex items-center justify-around rounded-xl bg-slate-950/80 p-4">
               <div className="flex flex-col items-center gap-1.5">
                 <div className="checkerboard rounded-lg border border-slate-700 p-2">
-                  <PixelPreview pixels={pixels} size={64} />
+                  <PixelPreview pixels={pixels} size={128} />
                 </div>
                 <span className="text-[11px] text-slate-400">4× 放大</span>
               </div>
               <div className="flex flex-col items-center gap-1.5">
                 <div className="checkerboard rounded-lg border border-slate-700 p-2">
-                  <PixelPreview pixels={pixels} size={16} />
+                  <PixelPreview pixels={pixels} size={32} />
                 </div>
                 <span className="text-[11px] text-slate-400">1:1 原寸</span>
               </div>
@@ -431,7 +443,7 @@ export default function PixelStudio({
 
           {/* 作品名稱與存檔 */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            {!avatarMode && <><label className="mb-1.5 block text-xs font-medium text-slate-300">
               作品名稱
             </label>
             <input
@@ -442,6 +454,7 @@ export default function PixelStudio({
               placeholder="例如：勇者史萊姆"
               className="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
             />
+            </>}
             <button
               type="button"
               disabled={saving}
@@ -452,7 +465,7 @@ export default function PixelStudio({
               <span>
                 {saving
                   ? '儲存中...'
-                  : user
+                  : avatarMode ? '套用頭像' : user
                     ? editingArtwork
                       ? '更新畫稿'
                       : '存入我的畫稿背包'

@@ -59,7 +59,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
       <div className="mb-8 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-6 sm:p-8">
         <div className="max-w-2xl">
           <span className="inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-            16×16 像素繪圖 × 交換畫廊
+            32×32 像素繪圖 × 交換畫廊
           </span>
           <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             畫一張像素小畫，掛到別人的牆上吧！
@@ -74,7 +74,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
               className="flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300"
             >
               <Paintbrush className="h-4 w-4" />
-              <span>開始畫 16×16 像素畫</span>
+              <span>開始畫 32×32 像素畫</span>
             </button>
 
             {otherProfiles.length > 0 && (
@@ -136,7 +136,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
         </div>
       ) : profiles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center text-sm text-slate-400">
-          目前還沒有任何創作者登入過，快按右上角 Google 登入成為第一位吧！
+          目前還沒有任何創作者登入過，快按選單裡的 Google 登入成為第一位吧！
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

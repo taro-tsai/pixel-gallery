@@ -18,7 +18,7 @@ export default function BackpackView({
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
           <h1 className="mb-2 text-lg font-bold text-white">我的畫稿背包</h1>
           <p className="mb-5 text-sm text-slate-400">
-            登入 Google 帳號後，你畫好的 16×16 像素作品會保存在這裡，方便隨時拿去掛在朋友的畫廊上！
+            登入 Google 帳號後，你畫好的 32×32 像素作品會保存在這裡，方便隨時拿去掛在朋友的畫廊上！
           </p>
           <button
             type="button"
@@ -65,7 +65,7 @@ export default function BackpackView({
       ) : artworks.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
           <p className="mb-3 text-sm text-slate-300">
-            你的畫稿背包還是空的！先去畫一張可愛的 16×16 像素畫吧。
+            你的畫稿背包還是空的！先去畫一張可愛的 32×32 像素畫吧。
           </p>
           <button
             type="button"

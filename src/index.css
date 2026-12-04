@@ -16,3 +16,20 @@
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   }
 }
+
+.primary, .secondary { padding: .55rem .85rem; border-radius: .6rem; cursor: pointer; }
+.primary { background: #fbbf24; color: #0f172a; font-weight: 700; }
+.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+.secondary[aria-pressed=true] { border-color: #fbbf24; }
+button:disabled { opacity: .55; cursor: default; }
+.drawer, .picker { color: #f1f5f9; background: #0f172a; padding: 1.25rem; border: 1px solid #334155; }
+dialog::backdrop { background: rgb(2 6 23 / .7); }
+.drawer { margin: 0; width: min(19rem, 85vw); height: 100dvh; max-height: 100dvh; }
+.nav-page { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: .5rem; }
+.nav-page:hover, .nav-page[aria-current=page] { background: #1e293b; color: #fbbf24; }
+.picker { margin: auto; width: min(23rem, 94vw); border-radius: 1rem; }
+.spectrum { flex: 1; aspect-ratio: 1; position: relative; touch-action: none; overflow: hidden; border-radius: .4rem; }
+.spectrum-colors { position: absolute; inset: 0; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
+.pick-point { position: absolute; width: .85rem; height: .85rem; transform: translate(-50%,-50%); border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px black; }
+.brightness { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 1.5rem; border-radius: .3rem; }
+.brightness::-webkit-slider-thumb { appearance: none; height: .5rem; width: 1.5rem; border: 2px solid white; border-radius: .25rem; background: #64748b; }

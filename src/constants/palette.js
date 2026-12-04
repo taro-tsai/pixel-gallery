@@ -1,4 +1,4 @@
-export const GRID_SIZE = 16
+export const GRID_SIZE = 32
 export const TOTAL_PIXELS = GRID_SIZE * GRID_SIZE
 
 /**
@@ -13,4 +13,18 @@ export const RETRO_PALETTE_32 = [
 
 export function createEmptyPixels() {
   return Array(TOTAL_PIXELS).fill(null)
+}
+
+export function pixelSide(pixels) {
+  return pixels?.length === 256 ? 16 : GRID_SIZE
+}
+
+export function editorPixels(pixels) {
+  if (pixels?.length === TOTAL_PIXELS) return pixels
+  if (pixels?.length !== 256) return createEmptyPixels()
+  return Array.from({ length: TOTAL_PIXELS }, (_, index) => {
+    const x = Math.floor((index % GRID_SIZE) / 2)
+    const y = Math.floor(index / GRID_SIZE / 2)
+    return pixels[y * 16 + x]
+  })
 }
