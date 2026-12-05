@@ -19,6 +19,7 @@ function getHashRoute() {
 }
 
 export default function App() {
+  const [gallerySlot, setGallerySlot] = useState(null)
   const [route, setRoute] = useState(getHashRoute)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -162,6 +163,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-950">
       <Navbar
+        gallerySlotRef={setGallerySlot}
         route={route}
         navigate={navigate}
         user={user}
@@ -175,12 +177,13 @@ export default function App() {
         {authLoading ? <p className="p-8">載入中…</p> : loadError ? (
           <div role="alert" className="p-8">{loadError} <button className="secondary" onClick={() => window.location.reload()}>重試</button></div>
         ) : settings ? (
-          <ProfileSettings key={user.id} user={user} profile={profile} onSaved={next => {
+          <ProfileSettings key={user.id} user={user} profile={profile} artworks={myArtworks} artworksLoading={artworksLoading} onSaved={next => {
             setProfile(next)
             if (route === '/settings') navigate('/')
           }}/>
         ) : slug ? (
           <GalleryView
+            gallerySlot={gallerySlot}
             key={slug}
             slug={slug}
             user={user}

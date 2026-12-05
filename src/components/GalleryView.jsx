@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, ImagePlus, Sparkles, Trash2 } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Check, Copy, ImagePlus, Trash2 } from 'lucide-react'
 import {
   fetchProfileBySlug,
   fetchWallItems,
@@ -10,6 +11,7 @@ import HangArtworkModal from './HangArtworkModal'
 import PixelPreview from './PixelPreview'
 
 export default function GalleryView({
+  gallerySlot,
   slug,
   user,
   myArtworks,
@@ -109,94 +111,40 @@ export default function GalleryView({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      {/* 畫廊主人資訊橫幅 */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 p-5 shadow-xl">
-        <div className="flex items-center gap-4">
-          {ownerProfile.avatar_url ? (
-            <img
-              src={ownerProfile.avatar_url}
-              alt={ownerProfile.display_name}
-              className="h-14 w-14 rounded-2xl border border-slate-700 object-cover"
-            />
-          ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/20 text-xl font-bold text-amber-300">
-              {ownerProfile.display_name[0]}
-            </div>
-          )}
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white">
-                {ownerProfile.display_name} 的像素畫廊
-              </h1>
-              {isOwnGallery && (
-                <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-xs font-medium text-amber-300">
-                  你的畫廊
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              目前牆上共有 <span className="font-semibold text-slate-200">{wallItems.length}</span> 幅來自朋友交換的像素畫
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-          >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4 text-emerald-400" />
-                <span className="text-emerald-300">已複製專屬連結</span>
-              </>
+      {gallerySlot && createPortal(
+        <section className="mt-4 border-y border-slate-700 py-4">
+          <div className="flex items-center gap-3">
+            {ownerProfile.avatar_url ? (
+              <img className="h-11 w-11 shrink-0 rounded-xl object-cover" src={ownerProfile.avatar_url} alt="" />
             ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                <span>複製專屬畫廊連結</span>
-              </>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-700">{ownerProfile.display_name[0]}</span>
             )}
-          </button>
-
-          {!isOwnGallery && (
-            <button
-              type="button"
-              onClick={() => {
-                if (!user) {
-                  onRequireLogin()
-                  return
-                }
-                setModalOpen(true)
-              }}
-              className="flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
-            >
-              <ImagePlus className="h-4 w-4" />
-              <span>掛上我的像素畫</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 專屬規則提示（本人造訪自己畫廊時顯示） */}
-      {isOwnGallery && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
-            <span>
-              <strong>交換規則提示：</strong>你畫的作品不能掛在自己的畫廊喔！快把上方專屬連結傳給朋友請他們來掛畫，或去別人的畫廊交換吧。
-            </span>
+            <div className="min-w-0">
+              <h2 className="break-words font-bold">{ownerProfile.display_name} 的像素畫廊</h2>
+              <p className="text-xs text-slate-400">{isOwnGallery && '你的畫廊 · '}{wallItems.length} 幅作品</p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/explore')}
-            className="rounded-lg bg-amber-400/20 px-3 py-1 font-semibold text-amber-200 hover:bg-amber-400/30"
-          >
-            逛逛別人的畫廊 →
+          <button className="secondary mt-3 flex items-center gap-2 text-sm" onClick={handleCopyLink}>
+            {copied ? <Check size={16}/> : <Copy size={16}/>}
+            {copied ? '已複製專屬連結' : '複製專屬畫廊連結'}
           </button>
-        </div>
+        </section>, gallerySlot)}
+      {!isOwnGallery && (
+        <button
+          type="button"
+          onClick={() => {
+            if (!user) {
+              onRequireLogin()
+              return
+            }
+            setModalOpen(true)
+          }}
+          className="mb-4 ml-auto flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
+        >
+          <ImagePlus className="h-4 w-4" />
+          <span>掛上我的像素畫</span>
+        </button>
       )}
-
       {/* 畫廊牆面格子清單 */}
       {wallItems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
@@ -205,7 +153,7 @@ export default function GalleryView({
           </p>
           <p className="mt-1.5 text-xs text-slate-500">
             {isOwnGallery
-              ? '快複製你的專屬連結傳給朋友，或先到像素畫室創作作品去交換！'
+              ? '打開左上角選單，複製畫廊連結邀請朋友來掛畫。'
               : '點擊右上角「掛上我的像素畫」，成為第一位在這面牆留畫的人吧！'}
           </p>
         </div>

@@ -18,6 +18,7 @@ import {
   RETRO_PALETTE_32,
 } from '../constants/palette'
 import { exportPixelsToPng, floodFill } from '../utils/pixelExport'
+import ImageImport from './ImageImport'
 import ColorPicker from './ColorPicker'
 import PixelPreview from './PixelPreview'
 
@@ -303,7 +304,12 @@ export default function PixelStudio({
               })}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {!avatarMode && <ImageImport onApply={(nextPixels) => {
+                pushHistory(pixels)
+                setPixels(nextPixels)
+                setFeedback(null)
+              }}/>}
               <button
                 type="button"
                 onClick={handleUndo}
