@@ -26,10 +26,105 @@ button:disabled { opacity: .55; cursor: default; }
 dialog::backdrop { background: rgb(2 6 23 / .7); }
 .drawer { margin: 0; width: min(19rem, 85vw); height: 100dvh; max-height: 100dvh; }
 .nav-page { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: .5rem; }
+.nav-page-with-copy { min-height: 3rem; padding-inline-end: 6.5rem; background: rgb(30 41 59 / .48); }
 .nav-page:hover, .nav-page[aria-current=page] { background: #1e293b; color: #fbbf24; }
+.nav-copy-link {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: .25rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: 0 .55rem;
+  color: #cbd5e1;
+  font-size: .75rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-copy-link::before {
+  position: absolute;
+  inset: .4rem 0;
+  border: 1px solid rgb(148 163 184 / .24);
+  border-radius: .45rem;
+  background: rgb(148 163 184 / .09);
+  pointer-events: none;
+  content: '';
+}
+.nav-copy-link:hover::before, .nav-copy-link:focus-visible::before { background: rgb(148 163 184 / .18); }
 .picker { margin: auto; width: min(23rem, 94vw); border-radius: 1rem; }
 .spectrum { flex: 1; aspect-ratio: 1; position: relative; touch-action: none; overflow: hidden; border-radius: .4rem; }
 .spectrum-colors { position: absolute; inset: 0; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .pick-point { position: absolute; width: .85rem; height: .85rem; transform: translate(-50%,-50%); border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px black; }
 .brightness { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 1.5rem; border-radius: .3rem; }
 .brightness::-webkit-slider-thumb { appearance: none; height: .5rem; width: 1.5rem; border: 2px solid white; border-radius: .25rem; background: #64748b; }
+
+.christmas-background {
+  background: #132a48 url('./assets/christmas-snow.png') center / cover fixed no-repeat;
+}
+
+.christmas-gallery { display: grid; justify-items: center; }
+.christmas-tree {
+  position: relative;
+  width: min(100%, 540px, 78svh);
+  aspect-ratio: 1.05;
+}
+.tree-trunk, .tree-tier, .tree-topper, .tree-present { position: absolute; }
+.tree-trunk { left: 43%; top: 73%; width: 14%; height: 21%; background: #a76543; }
+.tree-tier { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tree-bottom { inset: 49% 9% 21%; background: #25824c; }
+.tree-middle { inset: 29% 19% 40%; background: #2b9153; }
+.tree-top { inset: 12% 25% 60%; background: #35a45c; }
+.tree-topper { left: 42.5%; top: 5%; width: 15%; aspect-ratio: 1; }
+.tree-default-star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffd66b;
+  clip-path: polygon(50% 0, 62% 32%, 100% 37%, 72% 60%, 81% 100%, 50% 78%, 19% 100%, 28% 60%, 0 37%, 38% 32%);
+}
+.tree-star-preview { width: 64px; aspect-ratio: 1; }
+.tree-topper-art { aspect-ratio: 1; object-fit: contain; }
+.tree-present {
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: min(15.5%, 64px);
+  aspect-ratio: 1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tree-present:hover:not(:disabled) { background: #16372666; }
+.tree-present:focus-visible { outline: 2px solid #fff1ce; }
+.tree-present:disabled { opacity: 1; cursor: default; }
+.tree-present-box {
+  position: relative;
+  width: 79%;
+  height: 73%;
+  border: 2px solid #41282b;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 40%, #fbd98a 40% 60%, transparent 60%),
+    linear-gradient(transparent 24%, #fbd98a 24% 42%, transparent 42%),
+    var(--gift-wrap);
+  box-shadow: 0 3px #103e31;
+}
+.tree-present-box::before {
+  content: '';
+  position: absolute;
+  inset: -12% 24% auto;
+  height: 20%;
+  border: 2px solid #fbd98a;
+  border-radius: 45% 45% 25% 25%;
+}
+.tree-art-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 520px);
+  padding: 12px;
+  background: #0f172af2;
+  border: 1px solid #64748b;
+  border-radius: 12px;
+}
+.tree-storage-error { background: #0f172a; color: #fda4af; padding: 4px 10px; }

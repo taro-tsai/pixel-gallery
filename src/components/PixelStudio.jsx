@@ -26,6 +26,7 @@ const DRAFT_STORAGE_KEY = 'pixel_gallery_studio_draft_v1'
 
 export default function PixelStudio({
   avatarMode = false,
+  embeddedSaveLabel = '套用頭像',
   initialPixels,
   user,
   editingArtwork,
@@ -203,7 +204,7 @@ export default function PixelStudio({
   }
 
   const handleSave = async () => {
-    if (!user) {
+    if (!user && !avatarMode) {
       onRequireLogin()
       return
     }
@@ -471,7 +472,7 @@ export default function PixelStudio({
               <span>
                 {saving
                   ? '儲存中...'
-                  : avatarMode ? '套用頭像' : user
+                  : avatarMode ? embeddedSaveLabel : user
                     ? editingArtwork
                       ? '更新畫稿'
                       : '存入我的畫稿背包'
