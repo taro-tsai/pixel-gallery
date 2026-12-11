@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import ChristmasPreview from './components/ChristmasPreview'
 import ProfileSettings from './components/ProfileSettings'
 import BackpackView from './components/BackpackView'
 import ExploreView from './components/ExploreView'
@@ -143,6 +144,8 @@ export default function App() {
     setMyArtworks((prev) => prev.filter((item) => item.id !== artworkId))
   }
 
+  if (route === '/christmas-preview') return <ChristmasPreview />
+
   if (!isSupabaseConfigured) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -161,7 +164,7 @@ export default function App() {
   const slug = galleryMatch ? decodeURIComponent(galleryMatch[1]) : route === '/' && profile?.gallery_slug
   const settings = user && profile && (!profile.profile_ready || route === '/settings')
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950">
+    <div className="christmas-background flex min-h-screen flex-col">
       <Navbar
         gallerySlotRef={setGallerySlot}
         route={route}

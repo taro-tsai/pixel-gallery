@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Copy, ImagePlus, Trash2 } from 'lucide-react'
+import { ImagePlus, Trash2 } from 'lucide-react'
 import {
   fetchProfileBySlug,
   fetchWallItems,
   hangArtworkOnWall,
   removeWallItem,
 } from '../services/galleryApi'
+import ChristmasTree from './ChristmasTree'
 import HangArtworkModal from './HangArtworkModal'
 import PixelPreview from './PixelPreview'
 
@@ -22,7 +23,6 @@ export default function GalleryView({
   const [wallItems, setWallItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
 
   const loadGallery = async () => {
@@ -51,18 +51,6 @@ export default function GalleryView({
   }, [slug])
 
   const isOwnGallery = Boolean(user && ownerProfile && user.id === ownerProfile.id)
-
-  const shareUrl = `${window.location.origin}${window.location.pathname}#/gallery/${slug}`
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      window.prompt('請複製這串專屬畫廊連結：', shareUrl)
-    }
-  }
 
   const handleConfirmHang = async (artwork, message) => {
     const newItem = await hangArtworkOnWall({
@@ -109,25 +97,19 @@ export default function GalleryView({
     )
   }
 
+  const orderedGifts = [...wallItems].reverse()
+  const overflow = orderedGifts.slice(8)
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       {gallerySlot && createPortal(
-        <section className="mt-4 border-y border-slate-700 py-4">
-          <div className="flex items-center gap-3">
-            {ownerProfile.avatar_url ? (
-              <img className="h-11 w-11 shrink-0 rounded-xl object-cover" src={ownerProfile.avatar_url} alt="" />
-            ) : (
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-700">{ownerProfile.display_name[0]}</span>
-            )}
-            <div className="min-w-0">
-              <h2 className="break-words font-bold">{ownerProfile.display_name} 的像素畫廊</h2>
-              <p className="text-xs text-slate-400">{isOwnGallery && '你的畫廊 · '}{wallItems.length} 幅作品</p>
-            </div>
-          </div>
-          <button className="secondary mt-3 flex items-center gap-2 text-sm" onClick={handleCopyLink}>
-            {copied ? <Check size={16}/> : <Copy size={16}/>}
-            {copied ? '已複製專屬連結' : '複製專屬畫廊連結'}
-          </button>
+        <section className="mt-4 flex items-center gap-3 border-y border-slate-700 py-4">
+          {ownerProfile.avatar_url ? (
+            <img className="h-11 w-11 shrink-0 rounded-xl object-cover" src={ownerProfile.avatar_url} alt="" />
+          ) : (
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-700">{ownerProfile.display_name[0]}</span>
+          )}
+          <h2 className="min-w-0 break-words font-bold">{ownerProfile.display_name}</h2>
         </section>, gallerySlot)}
       {!isOwnGallery && (
         <button
@@ -145,7 +127,10 @@ export default function GalleryView({
           <span>掛上我的像素畫</span>
         </button>
       )}
-      {/* 畫廊牆面格子清單 */}
+      <ChristmasTree key={ownerProfile.id} items={orderedGifts} ownerId={ownerProfile.id}
+        showGiftBoxes={isOwnGallery} onRemove={isOwnGallery ? handleRemoveItem : undefined}
+        onVisitAuthor={(authorSlug) => navigate(`/gallery/${authorSlug}`)} />
+      {/* 超過聖誕樹掛點的作品仍可在牆面查看 */}
       {wallItems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
           <p className="text-sm font-medium text-slate-300">
@@ -157,9 +142,9 @@ export default function GalleryView({
               : '點擊右上角「掛上我的像素畫」，成為第一位在這面牆留畫的人吧！'}
           </p>
         </div>
-      ) : (
+      ) : overflow.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {wallItems.map((item) => (
+          {overflow.map((item) => (
             <div
               key={item.id}
               className="group relative flex flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4 transition hover:border-slate-700"

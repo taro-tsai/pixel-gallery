@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import TreeStarSettings from './TreeStarSettings'
 import PixelStudio from './PixelStudio'
 import PixelPreview from './PixelPreview'
 import { editorPixels } from '../constants/palette'
@@ -133,6 +134,7 @@ export default function ProfileSettings({ user, profile, artworks, artworksLoadi
       </div>
       {editing === 'draw' && <PixelStudio avatarMode user={user} initialPixels={pixels}
         onSaveArtwork={({ pixels: next }) => apply('draw', next)}/>}
+      {profile.profile_ready && !drawing && <TreeStarSettings ownerId={user.id} />}
     </section>
   )
 }
