@@ -134,7 +134,7 @@ export default function ProfileSettings({ user, profile, artworks, artworksLoadi
       </div>
       {editing === 'draw' && <PixelStudio avatarMode user={user} initialPixels={pixels}
         onSaveArtwork={({ pixels: next }) => apply('draw', next)}/>}
-      {profile.profile_ready && !drawing && <TreeStarSettings ownerId={user.id} />}
+      {profile.profile_ready && editing !== 'draw' && <TreeStarSettings ownerId={user.id} />}
     </section>
   )
 }
