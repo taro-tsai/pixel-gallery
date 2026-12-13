@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 80%;
+}
+
+@font-face {
+  font-family: "Cubic 11";
+  src: url("/fonts/Cubic_11.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Press Start 2P", "Cubic 11", monospace;
+  --font-mono: "Press Start 2P", "Cubic 11", monospace;
+}
+
+@layer base {
+  html { font-family: var(--font-sans); font-synthesis: none; }
+}
+
 @layer utilities {
   .pixelated {
     image-rendering: pixelated;
@@ -32,6 +58,11 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
 .profile-id { display: flex; flex: 1; align-items: stretch; min-width: 0; }
 .profile-id-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-id-row button { padding: .4rem .55rem; white-space: nowrap; font-size: .8rem; }
+@media (max-width: 374px) {
+  .profile-id-row { gap: .375rem; }
+  .profile-id-row button { padding-inline: .35rem; font-size: .6875rem; }
+  .profile-id-value { padding-inline: .25rem; font-size: .625rem; }
+}
 @media (min-width: 640px) {
   .profile-id-row button { padding-inline: .75rem; font-size: .875rem; }
 }
