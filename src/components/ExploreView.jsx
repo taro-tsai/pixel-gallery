@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Copy, Paintbrush, Shuffle, Users } from 'lucide-react'
-import { fetchExploreProfiles } from '../services/galleryApi'
+import { fetchExploreProfiles, fetchProfileBySlug } from '../services/galleryApi'
+import { getGalleryUrl } from '../utils/galleryLink'
 
 export default function ExploreView({ user, profile, navigate, onRequireLogin }) {
   const [profiles, setProfiles] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [idQuery, setIdQuery] = useState('')
+  const [search, setSearch] = useState(null)
+  const activeSearch = useRef(0)
 
   useEffect(() => {
     let active = true
@@ -34,6 +38,36 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
   }, [user?.id])
 
   const otherProfiles = profiles.filter((p) => p.id !== user?.id)
+  const displayedProfiles = search ? (search.profile ? [search.profile] : []) : profiles
+
+  function handleIdChange(event) {
+    activeSearch.current += 1
+    setIdQuery(event.target.value)
+    setSearch(null)
+  }
+
+  function clearSearch() {
+    activeSearch.current += 1
+    setIdQuery('')
+    setSearch(null)
+  }
+
+  async function searchById(event) {
+    event.preventDefault()
+    const slug = idQuery.trim().replace(/^#/, '').trim()
+    if (!slug) {
+      clearSearch()
+      return
+    }
+    const request = ++activeSearch.current
+    setSearch({ loading: true })
+    try {
+      const profile = await fetchProfileBySlug(slug)
+      if (request === activeSearch.current) setSearch({ profile })
+    } catch {
+      if (request === activeSearch.current) setSearch({ error: '搜尋失敗，請再試一次。' })
+    }
+  }
 
   const handleRandomVisit = () => {
     if (otherProfiles.length === 0) return
@@ -43,7 +77,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
 
   const handleCopyMyLink = async () => {
     if (!profile?.gallery_slug) return
-    const url = `${window.location.origin}${window.location.pathname}#/gallery/${profile.gallery_slug}`
+    const url = getGalleryUrl(profile.gallery_slug)
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
@@ -58,15 +92,9 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
       {/* 主視覺介紹 */}
       <div className="mb-8 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-6 sm:p-8">
         <div className="max-w-2xl">
-          <span className="inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-            32×32 像素繪圖 × 交換畫廊
-          </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            畫一張像素小畫，掛到別人的牆上吧！
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            畫張像素畫，送給朋友！
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-            在這裡，你畫的作品不能掛在自己的畫廊——必須分享專屬連結給朋友，或是拜訪其他人的畫廊，把你的作品掛到對方牆上互相交換！
-          </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             <button
               type="button"
@@ -74,7 +102,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
               className="flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300"
             >
               <Paintbrush className="h-4 w-4" />
-              <span>開始畫 32×32 像素畫</span>
+              <span>開始畫畫</span>
             </button>
 
             {otherProfiles.length > 0 && (
@@ -84,7 +112,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
                 className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700"
               >
                 <Shuffle className="h-4 w-4 text-amber-400" />
-                <span>隨機逛別人的畫廊</span>
+                <span>隨機逛畫廊</span>
               </button>
             )}
 
@@ -102,7 +130,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    <span>複製我的畫廊連結</span>
+                    <span>複製畫廊連結</span>
                   </>
                 )}
               </button>
@@ -128,25 +156,36 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
         <span className="text-xs text-slate-400">點進去就能把你的作品掛到對方牆上</span>
       </div>
 
-      {loading ? (
-        <div className="py-12 text-center text-sm text-slate-400">載入畫廊列表中...</div>
-      ) : error ? (
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
-          {error}
+      <form role="search" onSubmit={searchById} className="mb-4 max-w-xl">
+        <label htmlFor="gallery-id-search" className="mb-1.5 block text-sm font-medium">搜尋用戶 ID</label>
+        <div className="flex gap-2">
+          <input id="gallery-id-search" type="search" value={idQuery} onChange={handleIdChange}
+            placeholder="輸入完整 #ID" autoCapitalize="none" spellCheck={false}
+            className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm" />
+          <button type="submit" className="primary shrink-0" disabled={search?.loading}>搜尋</button>
+          {idQuery && <button type="button" className="secondary shrink-0" onClick={clearSearch}>清除</button>}
         </div>
-      ) : profiles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center text-sm text-slate-400">
-          目前還沒有任何創作者登入過，快按選單裡的 Google 登入成為第一位吧！
+      </form>
+
+      {(search ? search.loading : loading) ? (
+        <div role="status" className="py-12 text-center text-sm text-slate-300">{search ? '搜尋中…' : '載入畫廊列表中…'}</div>
+      ) : (search ? search.error : error) ? (
+        <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
+          {search ? search.error : error}
+        </div>
+      ) : displayedProfiles.length === 0 ? (
+        <div role="status" className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/70 p-6 text-center text-sm text-slate-300">
+          {search ? '找不到這個 ID 的畫廊。' : '目前還沒有任何創作者登入過，快按選單裡的 Google 登入成為第一位吧！'}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {profiles.map((p) => {
+          {displayedProfiles.map((p) => {
             const isMe = p.id === user?.id
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => navigate(`/gallery/${p.gallery_slug}`)}
+                onClick={() => navigate(`/gallery/${encodeURIComponent(p.gallery_slug)}`)}
                 className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-left transition hover:border-amber-400/50 hover:bg-slate-900"
               >
                 <div className="flex min-w-0 items-center gap-3">

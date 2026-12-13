@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import PixelPreview from './PixelPreview'
-import { loadTreeStar, readChristmasPreference, saveChristmasPreference } from '../utils/christmasPreferences'
+import redGift from '../assets/gift-red.png'
+import blueGift from '../assets/gift-blue.png'
+import greenGift from '../assets/gift-green.png'
+import {
+  DEFAULT_TREE_COLORS, loadTreeColors, loadTreeStar, readChristmasPreference, saveChristmasPreference,
+} from '../utils/christmasPreferences'
 
 const tiers = [
   { y: 73, x: [30, 50, 70] },
@@ -8,12 +13,34 @@ const tiers = [
   { y: 35, x: [41, 59] },
 ]
 const slots = tiers.flatMap(({ x, y }) => x.map(left => ({ left, top: y })))
-const wraps = ['#b74954', '#a75942', '#6461a2', '#a55e72']
+const wraps = [redGift, blueGift, greenGift]
 
 export function TreeTopper({ pixels }) {
   return pixels
     ? <PixelPreview pixels={pixels} size="100%" className="tree-topper-art" />
     : <span className="tree-default-star" aria-hidden="true" />
+}
+
+export function TreeShape({ colors, starPixels, children }) {
+  const customLeaves = colors.leaves !== DEFAULT_TREE_COLORS.leaves
+  const style = {
+    '--tree-trunk': colors.trunk,
+    ...(customLeaves && {
+      '--tree-leaves': colors.leaves,
+      '--tree-bottom': 'color-mix(in srgb, var(--tree-leaves) 78%, #0a1725)',
+      '--tree-top': 'color-mix(in srgb, var(--tree-leaves) 86%, white)',
+    }),
+  }
+  return (
+    <div className="christmas-tree" style={style}>
+      <div className="tree-trunk" aria-hidden="true" />
+      <div className="tree-tier tree-bottom" aria-hidden="true" />
+      <div className="tree-tier tree-middle" aria-hidden="true" />
+      <div className="tree-tier tree-top" aria-hidden="true" />
+      <div className="tree-topper"><TreeTopper pixels={starPixels} /></div>
+      {children}
+    </div>
+  )
 }
 
 export default function ChristmasTree({ items, ownerId, showGiftBoxes = false, onRemove, onVisitAuthor }) {
@@ -25,6 +52,7 @@ export default function ChristmasTree({ items, ownerId, showGiftBoxes = false, o
   const [selectedId, setSelectedId] = useState(null)
   const [storageError, setStorageError] = useState(false)
   const star = loadTreeStar(ownerId)
+  const colors = loadTreeColors(ownerId)
   const gifts = items.slice(0, slots.length)
   const selected = gifts.find(item => item.id === selectedId)
 
@@ -40,12 +68,7 @@ export default function ChristmasTree({ items, ownerId, showGiftBoxes = false, o
 
   return (
     <section className="christmas-gallery" aria-label="聖誕樹">
-      <div className="christmas-tree">
-        <div className="tree-trunk" aria-hidden="true" />
-        <div className="tree-tier tree-bottom" aria-hidden="true" />
-        <div className="tree-tier tree-middle" aria-hidden="true" />
-        <div className="tree-tier tree-top" aria-hidden="true" />
-        <div className="tree-topper"><TreeTopper pixels={star.custom ? star.pixels : null} /></div>
+      <TreeShape colors={colors} starPixels={star.custom ? star.pixels : null}>
         {gifts.map((item, index) => {
           const isOpen = !showGiftBoxes || opened.includes(item.id)
           const { left, top } = slots[index]
@@ -53,18 +76,18 @@ export default function ChristmasTree({ items, ownerId, showGiftBoxes = false, o
             <button
               key={item.id}
               type="button"
-              className="tree-present"
+              className={isOpen ? 'tree-present' : 'tree-present tree-present-wrapped'}
               aria-expanded={selectedId === item.id}
               aria-label={isOpen ? `查看作品「${item.title}」` : `拆開第 ${index + 1} 份禮物`}
               onClick={() => selectGift(item)}
-              style={{ left: left + '%', top: top + '%', '--gift-wrap': wraps[index % wraps.length] }}
+              style={{ left: left + '%', top: top + '%' }}
             >
               {isOpen ? <PixelPreview pixels={item.pixels} size="100%" className="tree-topper-art" />
-                : <span className="tree-present-box" aria-hidden="true" />}
+                : <img className="tree-present-box pixelated" src={wraps[index % wraps.length]} alt="" />}
             </button>
           )
         })}
-      </div>
+      </TreeShape>
       {selected && <section className="tree-art-details" aria-live="polite">
         <PixelPreview pixels={selected.pixels} size={96} />
         <div className="min-w-0 break-words">

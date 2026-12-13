@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X, Images, Brush, Backpack, Compass, UserRound, Copy, Check } from 'lucide-react'
+import { Menu, X, Copy, Check } from 'lucide-react'
+import galleryIcon from '../assets/nav-gallery.png'
+import studioIcon from '../assets/nav-studio.png'
+import backpackIcon from '../assets/nav-backpack.png'
+import exploreIcon from '../assets/nav-explore.png'
+import settingsIcon from '../assets/nav-settings.png'
+import { getGalleryUrl } from '../utils/galleryLink'
 
 const pages = [
-  ['/', '我的畫廊', Images], ['/studio', '像素畫室', Brush], ['/backpack', '畫稿背包', Backpack],
-  ['/explore', '探索畫廊', Compass], ['/settings', '個人設定', UserRound],
+  ['/', '我的畫廊', galleryIcon], ['/studio', '像素畫室', studioIcon], ['/backpack', '畫稿背包', backpackIcon],
+  ['/explore', '探索畫廊', exploreIcon], ['/settings', '個人設定', settingsIcon],
 ]
 
-export default function Navbar({ gallerySlotRef, route, navigate, user, profile, onSignIn, onSignOut, authLoading }) {
+export default function Navbar({ route, navigate, user, profile, onSignIn, onSignOut, authLoading }) {
   const drawer = useRef(null)
   const copyTimer = useRef(null)
   const [copied, setCopied] = useState(false)
+  const name = profile?.display_name || user?.user_metadata?.full_name || '我的帳號'
+  const avatar = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture
 
   useEffect(() => {
     drawer.current.close()
@@ -18,15 +26,14 @@ export default function Navbar({ gallerySlotRef, route, navigate, user, profile,
   }, [route, profile?.gallery_slug])
 
   async function copyMyGallery() {
-    const url = new URL(window.location.href)
-    url.hash = '/gallery/' + encodeURIComponent(profile.gallery_slug)
+    const url = getGalleryUrl(profile.gallery_slug)
     try {
-      await navigator.clipboard.writeText(url.href)
+      await navigator.clipboard.writeText(url)
       setCopied(true)
       window.clearTimeout(copyTimer.current)
       copyTimer.current = window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      window.prompt('複製我的畫廊連結', url.href)
+      window.prompt('複製我的畫廊連結', url)
     }
   }
 
@@ -35,19 +42,25 @@ export default function Navbar({ gallerySlotRef, route, navigate, user, profile,
     <dialog ref={drawer} className="drawer" aria-label="導覽選單" onClick={e => {
       if (e.target === drawer.current && e.clientX >= drawer.current.getBoundingClientRect().right) drawer.current.close()
     }}>
-      <div className="flex items-center justify-between"><strong>像素畫廊</strong>
-        <button aria-label="關閉選單" className="secondary" onClick={() => drawer.current.close()}><X size={18}/></button>
+      <div className="flex items-center justify-between gap-3 border-b border-slate-700 pb-4">
+        {user ? (
+          <div className="flex min-w-0 items-center gap-3">
+            {avatar ? <img className="pixelated h-11 w-11 shrink-0 rounded-xl object-cover" src={avatar} alt="頭像" /> :
+              <span aria-label="頭像" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-700">{name[0]}</span>}
+            <strong className="min-w-0 break-words">{name}</strong>
+          </div>
+        ) : <strong>像素畫廊</strong>}
+        <button aria-label="關閉選單" className="secondary shrink-0" onClick={() => drawer.current.close()}><X size={18}/></button>
       </div>
-      <div ref={gallerySlotRef} />
       <nav className="my-6 grid gap-1">
-        {pages.map(([path, name, Icon]) => {
+        {pages.map(([path, name, icon]) => {
           const showCopy = path === '/' && user && profile?.gallery_slug
           return (
             <div key={path} className="relative">
               <button type="button" aria-current={path === route ? 'page' : undefined}
                 className={showCopy ? 'nav-page nav-page-with-copy w-full text-left' : 'nav-page w-full text-left'}
                 onClick={() => { drawer.current.close(); navigate(path) }}>
-                <Icon size={18} className="shrink-0" />{name}
+                <img src={icon} alt="" className="nav-icon pixelated" />{name}
               </button>
               {showCopy && (
                 <button type="button" className="nav-copy-link"

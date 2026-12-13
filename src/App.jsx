@@ -20,7 +20,6 @@ function getHashRoute() {
 }
 
 export default function App() {
-  const [gallerySlot, setGallerySlot] = useState(null)
   const [route, setRoute] = useState(getHashRoute)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -166,7 +165,6 @@ export default function App() {
   return (
     <div className="christmas-background flex min-h-screen flex-col">
       <Navbar
-        gallerySlotRef={setGallerySlot}
         route={route}
         navigate={navigate}
         user={user}
@@ -186,7 +184,6 @@ export default function App() {
           }}/>
         ) : slug ? (
           <GalleryView
-            gallerySlot={gallerySlot}
             key={slug}
             slug={slug}
             user={user}
