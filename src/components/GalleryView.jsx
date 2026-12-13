@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { ImagePlus, Trash2 } from 'lucide-react'
 import {
   fetchProfileBySlug,
@@ -12,7 +11,6 @@ import HangArtworkModal from './HangArtworkModal'
 import PixelPreview from './PixelPreview'
 
 export default function GalleryView({
-  gallerySlot,
   slug,
   user,
   myArtworks,
@@ -102,30 +100,31 @@ export default function GalleryView({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      {gallerySlot && createPortal(
-        <section className="mt-4 flex items-center gap-3 border-y border-slate-700 py-4">
-          {ownerProfile.avatar_url ? (
-            <img className="h-11 w-11 shrink-0 rounded-xl object-cover" src={ownerProfile.avatar_url} alt="" />
-          ) : (
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-700">{ownerProfile.display_name[0]}</span>
-          )}
-          <h2 className="min-w-0 break-words font-bold">{ownerProfile.display_name}</h2>
-        </section>, gallerySlot)}
       {!isOwnGallery && (
-        <button
-          type="button"
-          onClick={() => {
-            if (!user) {
-              onRequireLogin()
-              return
-            }
-            setModalOpen(true)
-          }}
-          className="mb-4 ml-auto flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
-        >
-          <ImagePlus className="h-4 w-4" />
-          <span>掛上我的像素畫</span>
-        </button>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/90 px-3 py-2">
+            {ownerProfile.avatar_url ? (
+              <img className="pixelated h-9 w-9 shrink-0 rounded-lg object-cover" src={ownerProfile.avatar_url} alt="" />
+            ) : (
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-700">{ownerProfile.display_name[0]}</span>
+            )}
+            <h1 className="min-w-0 break-words font-bold">{ownerProfile.display_name}</h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!user) {
+                onRequireLogin()
+                return
+              }
+              setModalOpen(true)
+            }}
+            className="ml-auto flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
+          >
+            <ImagePlus className="h-4 w-4" />
+            <span>掛上我的像素畫</span>
+          </button>
+        </div>
       )}
       <ChristmasTree key={ownerProfile.id} items={orderedGifts} ownerId={ownerProfile.id}
         showGiftBoxes={isOwnGallery} onRemove={isOwnGallery ? handleRemoveItem : undefined}
