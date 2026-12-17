@@ -306,11 +306,6 @@ export default function PixelStudio({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {!avatarMode && <ImageImport onApply={(nextPixels) => {
-                pushHistory(pixels)
-                setPixels(nextPixels)
-                setFeedback(null)
-              }}/>}
               <button
                 type="button"
                 onClick={handleUndo}
@@ -373,6 +368,21 @@ export default function PixelStudio({
               ))}
             </div>
           </div>
+          <div className="mx-auto mt-3 flex w-full max-w-[448px] flex-wrap justify-end gap-2">
+            {!avatarMode && <ImageImport onApply={(nextPixels) => {
+              pushHistory(pixels)
+              setPixels(nextPixels)
+              setFeedback(null)
+            }} />}
+            <button
+              type="button"
+              onClick={() => exportPixelsToPng(pixels, title || 'pixel-art')}
+              className="secondary inline-flex items-center gap-1.5"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              匯出圖片
+            </button>
+          </div>
         </div>
 
         {/* 右側：32 色盤 + 預覽 + 儲存 */}
@@ -421,17 +431,7 @@ export default function PixelStudio({
 
           {/* 即時縮圖預覽 */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-semibold text-white">即時預覽</span>
-              <button
-                type="button"
-                onClick={() => exportPixelsToPng(pixels, title || 'pixel-art')}
-                className="flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>匯出 PNG</span>
-              </button>
-            </div>
+            <p className="mb-3 text-sm font-semibold text-white">即時預覽</p>
             <div className="flex items-center justify-around rounded-xl bg-slate-950/80 p-4">
               <div className="flex flex-col items-center gap-1.5">
                 <div className="checkerboard rounded-lg border border-slate-700 p-2">

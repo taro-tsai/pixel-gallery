@@ -89,12 +89,19 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      {/* 主視覺介紹 */}
       <div className="mb-8 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-6 sm:p-8">
         <div className="max-w-2xl">
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            畫張像素畫，送給朋友！
-          </h1>
+          <h1 className="sr-only">探索畫廊</h1>
+          <form role="search" aria-label="搜尋畫廊" onSubmit={searchById}>
+            <label htmlFor="gallery-id-search" className="sr-only">搜尋用戶 ID</label>
+            <div className="flex flex-wrap gap-2">
+              <input id="gallery-id-search" type="search" value={idQuery} onChange={handleIdChange}
+                placeholder="輸入完整 #ID" autoCapitalize="none" spellCheck={false}
+                className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm" />
+              <button type="submit" className="primary shrink-0" disabled={search?.loading}>搜尋畫廊</button>
+              {idQuery && <button type="button" className="secondary shrink-0 max-[380px]:basis-full" onClick={clearSearch}>清除</button>}
+            </div>
+          </form>
           <div className="mt-5 flex flex-wrap gap-2.5">
             <button
               type="button"
@@ -102,7 +109,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
               className="flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300"
             >
               <Paintbrush className="h-4 w-4" />
-              <span>開始畫畫</span>
+              <span>畫新作品</span>
             </button>
 
             {otherProfiles.length > 0 && (
@@ -130,7 +137,7 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    <span>複製畫廊連結</span>
+                    <span>複製我的畫廊連結</span>
                   </>
                 )}
               </button>
@@ -148,24 +155,13 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
       </div>
 
       {/* 探索其他畫廊 */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-amber-400" />
-          <h2 className="text-lg font-bold text-white">創作者畫廊列表</h2>
+          <h2 className="text-lg font-bold text-white">畫廊列表</h2>
         </div>
         <span className="text-xs text-slate-400">點進去就能把你的作品掛到對方牆上</span>
       </div>
-
-      <form role="search" onSubmit={searchById} className="mb-4 max-w-xl">
-        <label htmlFor="gallery-id-search" className="mb-1.5 block text-sm font-medium">搜尋用戶 ID</label>
-        <div className="flex gap-2">
-          <input id="gallery-id-search" type="search" value={idQuery} onChange={handleIdChange}
-            placeholder="輸入完整 #ID" autoCapitalize="none" spellCheck={false}
-            className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm" />
-          <button type="submit" className="primary shrink-0" disabled={search?.loading}>搜尋</button>
-          {idQuery && <button type="button" className="secondary shrink-0" onClick={clearSearch}>清除</button>}
-        </div>
-      </form>
 
       {(search ? search.loading : loading) ? (
         <div role="status" className="py-12 text-center text-sm text-slate-300">{search ? '搜尋中…' : '載入畫廊列表中…'}</div>
