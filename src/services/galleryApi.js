@@ -7,6 +7,13 @@ function ensureClient() {
   return supabase
 }
 
+export async function deleteOwnAccount(userId) {
+  const { error } = await ensureClient().rpc('delete_own_account', { expected_user_id: userId })
+  if (error?.code === 'PGRST202') throw new Error('刪除帳號功能尚未啟用。')
+  if (error?.code === '42501') throw new Error('登入狀態已變更，請重新登入後再試。')
+  if (error) throw new Error('目前無法確認刪除結果。請確認登入狀態後再試。')
+}
+
 /**
  * 登入後確保 profiles 表中有自己的公開檔案（若 Trigger 尚未建立則自動補建）
  */
