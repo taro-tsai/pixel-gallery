@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import ChristmasPreview from './components/ChristmasPreview'
 import ProfileSettings from './components/ProfileSettings'
 import BackpackView from './components/BackpackView'
 import ExploreView from './components/ExploreView'
 import GalleryView from './components/GalleryView'
 import Navbar from './components/Navbar'
+import RulesGuide from './components/RulesGuide'
 import PixelStudio from './components/PixelStudio'
 import {
   deleteArtwork,
+  deleteOwnAccount,
   ensureProfile,
   fetchMyArtworks,
   saveArtwork,
@@ -28,6 +29,7 @@ export default function App() {
   const [myArtworks, setMyArtworks] = useState([])
   const [artworksLoading, setArtworksLoading] = useState(false)
   const [editingArtwork, setEditingArtwork] = useState(null)
+  const [accountNotice, setAccountNotice] = useState('')
 
   const navigate = useCallback((path) => {
     window.location.hash = path
@@ -105,6 +107,7 @@ export default function App() {
 
   const handleSignIn = async () => {
     if (!supabase) return
+    setAccountNotice('')
     if (route.startsWith('/')) sessionStorage.setItem('pixel-login-route', route)
     const redirectTo = `${window.location.origin}${window.location.pathname}`
     const { error } = await supabase.auth.signInWithOAuth({
@@ -119,6 +122,34 @@ export default function App() {
   const handleSignOut = async () => {
     if (!supabase) return
     await supabase.auth.signOut()
+  }
+
+  const handleDeleteAccount = async (userId) => {
+    await deleteOwnAccount(userId)
+
+    try {
+      localStorage.removeItem(`pixel-gallery:profile-bio:${userId}`)
+      localStorage.removeItem(`pixel-gallery-christmas:colors:${userId}`)
+      localStorage.removeItem(`pixel-gallery-christmas:star:${userId}`)
+      sessionStorage.removeItem('pixel-login-route')
+    } catch {
+      // Browser storage may be unavailable after the server completes deletion.
+    }
+
+    let signOutFailed = false
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession()
+      if (error) throw error
+      if (session?.user.id === userId) {
+        const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
+        signOutFailed = Boolean(signOutError)
+      }
+    } catch {
+      signOutFailed = true
+    }
+
+    setAccountNotice(signOutFailed ? '帳號已刪除。若選單仍顯示登入狀態，請按登出。' : '你的像素畫廊帳號已刪除。')
+    navigate('/')
   }
 
   const handleSaveArtwork = async ({ title, pixels, editingId }) => {
@@ -143,8 +174,6 @@ export default function App() {
     setMyArtworks((prev) => prev.filter((item) => item.id !== artworkId))
   }
 
-  if (route === '/christmas-preview') return <ChristmasPreview />
-
   if (!isSupabaseConfigured) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -163,7 +192,7 @@ export default function App() {
   const slug = galleryMatch ? decodeURIComponent(galleryMatch[1]) : route === '/' && profile?.gallery_slug
   const settings = user && profile && (!profile.profile_ready || route === '/settings')
   return (
-    <div className="christmas-background flex min-h-screen flex-col">
+    <div className="gallery-background flex min-h-screen flex-col">
       <Navbar
         route={route}
         navigate={navigate}
@@ -171,11 +200,13 @@ export default function App() {
         profile={profile}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
+        onDeleteAccount={handleDeleteAccount}
         authLoading={authLoading}
       />
 
       <main className="flex-1">
-        {authLoading ? <p className="p-8">載入中…</p> : loadError ? (
+        {accountNotice && <p role="status" className="mx-auto mt-4 w-fit rounded-xl bg-slate-900 px-4 py-3 text-sm">{accountNotice}</p>}
+        {route === '/guide' ? <RulesGuide /> : authLoading ? <p className="p-8">載入中…</p> : loadError ? (
           <div role="alert" className="p-8">{loadError} <button className="secondary" onClick={() => window.location.reload()}>重試</button></div>
         ) : settings ? (
           <ProfileSettings key={user.id} user={user} profile={profile} artworks={myArtworks} artworksLoading={artworksLoading} onSaved={next => {
