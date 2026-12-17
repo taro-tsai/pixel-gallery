@@ -5,6 +5,7 @@ import studioIcon from '../assets/nav-studio.png'
 import backpackIcon from '../assets/nav-backpack.png'
 import exploreIcon from '../assets/nav-explore.png'
 import settingsIcon from '../assets/nav-settings.png'
+import guideIcon from '../assets/gift-red.png'
 import { getGalleryUrl } from '../utils/galleryLink'
 
 const pages = [
@@ -12,18 +13,29 @@ const pages = [
   ['/explore', '探索畫廊', exploreIcon], ['/settings', '個人設定', settingsIcon],
 ]
 
-export default function Navbar({ route, navigate, user, profile, onSignIn, onSignOut, authLoading }) {
+const deleteConfirmation = '刪除帳號'
+
+export default function Navbar({ route, navigate, user, profile, onSignIn, onSignOut, onDeleteAccount, authLoading }) {
   const drawer = useRef(null)
+  const deleteDialog = useRef(null)
   const copyTimer = useRef(null)
   const [copied, setCopied] = useState(false)
+  const [confirmation, setConfirmation] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const name = profile?.display_name || user?.user_metadata?.full_name || '我的帳號'
   const avatar = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture
+  const accountId = user?.id
 
   useEffect(() => {
     drawer.current.close()
     setCopied(false)
     return () => window.clearTimeout(copyTimer.current)
   }, [route, profile?.gallery_slug])
+
+  useEffect(() => {
+    deleteDialog.current.close()
+  }, [accountId])
 
   async function copyMyGallery() {
     const url = getGalleryUrl(profile.gallery_slug)
@@ -34,6 +46,28 @@ export default function Navbar({ route, navigate, user, profile, onSignIn, onSig
       copyTimer.current = window.setTimeout(() => setCopied(false), 2000)
     } catch {
       window.prompt('複製我的畫廊連結', url)
+    }
+  }
+
+  function openDeleteDialog() {
+    setConfirmation('')
+    setDeleteError('')
+    deleteDialog.current.showModal()
+  }
+
+  async function confirmDelete(event) {
+    event.preventDefault()
+    if (!user || deleting || confirmation.trim() !== deleteConfirmation) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await onDeleteAccount(user.id)
+      deleteDialog.current.close()
+      drawer.current.close()
+    } catch (error) {
+      setDeleteError(error.message)
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -72,16 +106,44 @@ export default function Navbar({ route, navigate, user, profile, onSignIn, onSig
             </div>
           )
         })}
+        <button type="button" aria-current={route === '/guide' ? 'page' : undefined}
+          className="nav-page w-full text-left"
+          onClick={() => { drawer.current.close(); navigate('/guide') }}>
+          <img src={guideIcon} alt="" className="nav-icon pixelated" />
+          規則指南
+        </button>
       </nav>
-      <details className="mb-4 rounded-lg bg-slate-800 px-3 py-2 text-sm">
-        <summary className="cursor-pointer">交換規則</summary>
-        <p className="mt-2 leading-relaxed text-slate-300">自己的畫廊展示朋友送來的作品。從畫稿背包選一幅畫，就能掛到朋友的牆上，原稿也會留在背包。</p>
-      </details>
-      <div className="flex items-center justify-end border-t border-slate-700 pt-4">
-        <button disabled={authLoading} className="secondary" onClick={() => { drawer.current.close(); user ? onSignOut() : onSignIn() }}>
+      <div className="flex items-center gap-3 border-t border-slate-700 pt-4">
+        {user && <button type="button" onClick={openDeleteDialog}
+          className="text-sm text-rose-300 underline hover:text-rose-100">刪除帳號</button>}
+        <button disabled={authLoading} className="secondary ml-auto" onClick={() => { drawer.current.close(); user ? onSignOut() : onSignIn() }}>
           {user ? '登出' : 'Google 登入'}
         </button>
       </div>
+    </dialog>
+    <dialog ref={deleteDialog} aria-labelledby="delete-account-title" aria-describedby="delete-account-impact"
+      onCancel={event => { if (deleting) event.preventDefault() }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 sm:p-6">
+      <form onSubmit={confirmDelete} className="grid gap-4" aria-busy={deleting}>
+        <h2 id="delete-account-title" className="text-lg font-bold">永久刪除帳號</h2>
+        <p id="delete-account-impact" className="break-words text-sm leading-relaxed text-slate-200">
+          將刪除「{name}」的像素畫廊帳號、畫稿、收到的作品，以及送到其他畫廊的作品。刪除後無法復原。
+        </p>
+        <label className="grid gap-2 text-sm">
+          輸入「刪除帳號」以確認
+          <input value={confirmation} onChange={event => setConfirmation(event.target.value)}
+            disabled={deleting} autoComplete="off" spellCheck={false}
+            className="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2" />
+        </label>
+        {deleteError && <p role="alert" className="text-sm text-rose-300">{deleteError}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className="secondary" disabled={deleting} onClick={() => deleteDialog.current.close()}>取消</button>
+          <button type="submit" disabled={deleting || confirmation.trim() !== deleteConfirmation}
+            className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-600">
+            {deleting ? '刪除中…' : '永久刪除'}
+          </button>
+        </div>
+      </form>
     </dialog>
   </header>
 }

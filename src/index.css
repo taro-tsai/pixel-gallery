@@ -98,70 +98,52 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
 .brightness { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 1.5rem; border-radius: .3rem; }
 .brightness::-webkit-slider-thumb { appearance: none; height: .5rem; width: 1.5rem; border: 2px solid white; border-radius: .25rem; background: #64748b; }
 
-.christmas-background {
+.gallery-background {
   isolation: isolate;
-  background: #405779;
+  background: #344766;
 }
-.christmas-background::before {
+.gallery-background::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url('./assets/gallery-snow.png') 64% center / cover no-repeat;
+  background: url('./assets/gallery-moonlit-snow.png') 54% center / cover no-repeat;
   image-rendering: pixelated;
   content: '';
 }
 
-.christmas-gallery { display: grid; justify-items: center; }
-.christmas-tree {
-  position: relative;
-  width: min(100%, 540px, 78svh);
-  aspect-ratio: 1.05;
-}
-.tree-trunk, .tree-tier, .tree-topper, .tree-present { position: absolute; }
-.tree-trunk { left: 43%; top: 73%; width: 14%; height: 21%; background: var(--tree-trunk, #a76543); }
-.tree-tier { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.tree-bottom { inset: 49% 9% 21%; background: var(--tree-bottom, #25824c); }
-.tree-middle { inset: 29% 19% 40%; background: var(--tree-leaves, #2b9153); }
-.tree-top { inset: 12% 25% 60%; background: var(--tree-top, #35a45c); }
-.tree-topper { left: 42.5%; top: 5%; width: 15%; aspect-ratio: 1; }
-.tree-default-star {
+.gallery-frame {
   display: block;
-  width: 100%;
-  height: 100%;
-  background: #ffd66b;
-  clip-path: polygon(50% 0, 62% 32%, 100% 37%, 72% 60%, 81% 100%, 50% 78%, 19% 100%, 28% 60%, 0 37%, 38% 32%);
-}
-.tree-star-preview { width: 64px; aspect-ratio: 1; }
-.tree-topper-art { aspect-ratio: 1; object-fit: contain; }
-.tree-present {
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: min(15.5%, 64px);
+  position: relative;
+  width: min(100%, 12rem);
   aspect-ratio: 1;
-  border-radius: 6px;
-  cursor: pointer;
+  background: url('./assets/gallery-frame.png') center / contain no-repeat;
+  image-rendering: pixelated;
 }
-.tree-present:hover:not(:disabled) { background: #16372666; }
-.tree-present:focus-visible { outline: 2px solid #fff1ce; }
-.tree-present:disabled { opacity: 1; cursor: default; }
-.tree-present-box {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: scale(2);
-  pointer-events: none;
+.gallery-frame canvas {
+  /* Align the square artwork with the opening in the 96 × 96 frame. */
+  position: absolute;
+  top: 18.75%;
+  left: 16.6667%;
+  max-width: 64.5833%;
+  max-height: 64.5833%;
+  aspect-ratio: 1;
 }
-.tree-present-wrapped { overflow: hidden; }
-.tree-art-details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 520px);
-  padding: 12px;
-  background: #0f172af2;
-  border: 1px solid #64748b;
-  border-radius: 12px;
+.gallery-artwork-dialog {
+  margin: auto;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
 }
-.tree-storage-error { background: #0f172a; color: #fda4af; padding: 4px 10px; }
+.gallery-artwork-dialog .gallery-frame { width: min(100%, 23rem); }
+
+.pixel-close-icon { position: relative; width: 18px; height: 18px; }
+.pixel-close-icon::before,
+.pixel-close-icon::after {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 6px 0, 6px 3px, 9px 3px, 9px 6px, 12px 6px,
+    12px 9px, 15px 9px, 15px 12px, 18px 12px, 18px 18px, 12px 18px,
+    12px 15px, 9px 15px, 9px 12px, 6px 12px, 6px 9px, 3px 9px, 3px 6px, 0 6px);
+  content: '';
+}
+.pixel-close-icon::after { transform: scaleX(-1); }

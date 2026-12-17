@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import TreeColorSettings from './TreeColorSettings'
 import PixelStudio from './PixelStudio'
 import PixelPreview from './PixelPreview'
 import { editorPixels } from '../constants/palette'
@@ -153,7 +152,6 @@ export default function ProfileSettings({ user, profile, artworks, artworksLoadi
       </form>
       {editing === 'draw' && <PixelStudio avatarMode user={user} initialPixels={pixels}
         onSaveArtwork={({ pixels: next }) => apply('draw', next)} />}
-      {profile.profile_ready && editing !== 'draw' && <TreeColorSettings ownerId={user.id} />}
     </section>
   )
 }
