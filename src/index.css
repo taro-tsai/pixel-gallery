@@ -195,7 +195,7 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
 }
 .gallery-polaroid-message {
   position: absolute;
-  top: 70%;
+  top: 68.5%;
   left: 12.5%;
   right: 12.5%;
   bottom: 11.5%;

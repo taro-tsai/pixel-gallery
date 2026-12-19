@@ -176,7 +176,7 @@ export default function GalleryView({
                     <PixelPreview pixels={item.pixels} size="100%" />
                   </span>
                   <span className="gallery-frame-meta">
-                    <span className="w-full truncate text-xs font-bold leading-tight text-slate-900">
+                    <span className="w-full truncate text-[15px] font-bold leading-tight text-slate-900">
                       {item.title}
                     </span>
                   </span>
@@ -199,20 +199,20 @@ export default function GalleryView({
               onClick={() => artworkDialog.current.close()}
               className="gallery-polaroid-close rounded-md hover:bg-slate-900/10 focus-visible:outline-2 focus-visible:outline-amber-400"
             >
-              <img src={pixelCloseIcon} alt="" className="pixelated h-5 w-5" aria-hidden="true" />
+              <img src={pixelCloseIcon} alt="" className="pixelated h-7 w-7" aria-hidden="true" />
             </button>
             <div className="gallery-polaroid-art" role="img" aria-label={selectedArtwork.title}>
               <PixelPreview pixels={selectedArtwork.pixels} size="100%" />
             </div>
             <div className="gallery-polaroid-message">
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-1">
+              <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-1">
                 {selectedArtwork.message ? (
                   <p className="w-full break-words text-xs font-medium leading-snug text-slate-900 sm:text-sm">
                     {selectedArtwork.message}
                   </p>
                 ) : null}
               </div>
-              <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+              <div className="flex items-center justify-between gap-2 px-4 pb-2 text-[11px] sm:text-xs">
                 {selectedArtwork.author ? (
                   <button
                     type="button"
