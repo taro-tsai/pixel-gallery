@@ -113,10 +113,10 @@ export default function Navbar({ route, navigate, user, profile, onSignIn, onSig
           規則指南
         </button>
       </nav>
-      <div className="flex items-center gap-3 border-t border-slate-700 pt-4">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 border-t border-slate-700 pt-4">
         {user && <button type="button" onClick={openDeleteDialog}
-          className="text-sm text-rose-300 underline hover:text-rose-100">刪除帳號</button>}
-        <button disabled={authLoading} className="secondary ml-auto" onClick={() => { drawer.current.close(); user ? onSignOut() : onSignIn() }}>
+          className="col-start-1 w-fit justify-self-start text-sm text-rose-300 underline hover:text-rose-100">刪除帳號</button>}<a href="https://docs.google.com/forms/d/e/1FAIpQLSeTqRs6oRmVyZ9atv1ftoUIIGPL3CsDw-0PtUfBoQbJT2W7mQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" className="col-start-1 w-fit text-sm text-slate-300 underline hover:text-white">聯絡我們</a>
+        <button disabled={authLoading} className="secondary col-start-2 row-span-2 row-start-1 ml-auto" onClick={() => { drawer.current.close(); user ? onSignOut() : onSignIn() }}>
           {user ? '登出' : 'Google 登入'}
         </button>
       </div>

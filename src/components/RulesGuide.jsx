@@ -8,7 +8,7 @@ export default function RulesGuide() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-3 px-4 py-6">
-      <h1 className="mb-4 w-fit rounded-xl bg-slate-900/90 px-4 py-2 text-xl font-bold">規則指南</h1>
+      <h1 className="mb-4 w-fit rounded-xl bg-slate-900/90 px-3 py-2 font-bold">規則指南</h1>
 
       <details className={sectionClass}>
         <summary className={titleClass}>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Upload } from 'lucide-react'
 import { GRID_SIZE, RETRO_PALETTE_32 } from '../constants/palette'
 import PixelPreview from './PixelPreview'
 
@@ -94,7 +95,10 @@ export default function ImageImport({ onApply }) {
   }
 
   return <>
-    <button type="button" className="secondary" onClick={() => dialog.current.showModal()}>匯入圖片</button>
+    <button type="button" className="secondary inline-flex items-center gap-1.5" onClick={() => dialog.current.showModal()}>
+      <Upload className="h-4 w-4" aria-hidden="true" />
+      匯入圖片
+    </button>
     <dialog ref={dialog} className="picker max-h-[90dvh] overflow-y-auto" aria-label="匯入圖片">
       <h2 className="mb-3 font-bold">匯入圖片</h2>
       <label className="block text-sm">選擇圖片

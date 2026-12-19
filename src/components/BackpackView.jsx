@@ -16,7 +16,7 @@ export default function BackpackView({
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-          <h1 className="mb-2 text-lg font-bold text-white">我的畫稿背包</h1>
+          <h1 className="mb-2 text-lg font-bold text-white">畫稿背包</h1>
           <p className="mb-5 text-sm text-slate-400">
             登入 Google 帳號後，你畫好的 32×32 像素作品會保存在這裡，方便隨時拿去掛在朋友的畫廊上！
           </p>
@@ -34,13 +34,8 @@ export default function BackpackView({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-white">我的畫稿背包</h1>
-          <p className="text-sm text-slate-400">
-            這裡的作品屬於你個人私密收藏，造訪別人的畫廊時可以挑選送出去掛牆展示！
-          </p>
-        </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="w-fit rounded-xl bg-slate-900/90 px-3 py-2 font-bold">畫稿背包</h1>
         <div className="flex gap-2">
           <button
             type="button"

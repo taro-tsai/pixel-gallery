@@ -114,36 +114,97 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
 .gallery-frame {
   display: block;
   position: relative;
-  width: min(100%, 12rem);
+  width: min(100%, 15rem);
   aspect-ratio: 1;
   background: url('./assets/gallery-frame.png') center / contain no-repeat;
   image-rendering: pixelated;
 }
-.gallery-frame canvas {
-  /* Align the square artwork with the opening in the 96 × 96 frame. */
+.gallery-frame-art {
   position: absolute;
-  top: 18.75%;
-  left: 16.6667%;
-  max-width: 64.5833%;
-  max-height: 64.5833%;
+  top: 24.3056%;
+  left: 22.2222%;
+  width: 55.5556%;
+  height: 48.6111%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.gallery-frame-art canvas,
+.gallery-polaroid-art canvas {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: 1;
+}
+.gallery-frame-meta {
+  position: absolute;
+  top: 73.5%;
+  left: 12%;
+  right: 12%;
+  bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #0f172a;
+  text-align: center;
+  overflow: hidden;
 }
 .gallery-artwork-dialog {
   margin: auto;
-  width: min(30rem, calc(100% - 2rem));
+  width: min(26rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
 }
-.gallery-artwork-dialog .gallery-frame { width: min(100%, 23rem); }
-
-.pixel-close-icon { position: relative; width: 18px; height: 18px; }
-.pixel-close-icon::before,
-.pixel-close-icon::after {
+.gallery-polaroid {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('./assets/gallery-card.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.gallery-polaroid-art {
   position: absolute;
-  inset: 0;
-  background: currentColor;
-  clip-path: polygon(0 0, 6px 0, 6px 3px, 9px 3px, 9px 6px, 12px 6px,
-    12px 9px, 15px 9px, 15px 12px, 18px 12px, 18px 18px, 12px 18px,
-    12px 15px, 9px 15px, 9px 12px, 6px 12px, 6px 9px, 3px 9px, 3px 6px, 0 6px);
-  content: '';
+  top: 19.4444%;
+  left: 22.2222%;
+  width: 55.5556%;
+  height: 48.6111%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.gallery-polaroid-close {
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+}
+.gallery-polaroid-message {
+  position: absolute;
+  top: 70%;
+  left: 12.5%;
+  right: 12.5%;
+  bottom: 11.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  color: #0f172a;
+  text-align: center;
+  overflow: hidden;
 }
 .pixel-close-icon::after { transform: scaleX(-1); }

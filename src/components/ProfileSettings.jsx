@@ -89,9 +89,11 @@ export default function ProfileSettings({ user, profile, artworks, artworksLoadi
   }
 
   return (
-    <section className="mx-auto max-w-5xl p-4">
+    <section className="mx-auto max-w-5xl px-4 py-6">
+      <h1 className="mb-4 w-fit rounded-xl bg-slate-900/90 px-3 py-2 font-bold">
+        {profile.profile_ready ? '個人設定' : '設定個人資料'}
+      </h1>
       <form onSubmit={save} className="mx-auto grid max-w-2xl grid-cols-1 gap-5 rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6">
-        <h1 className="text-xl font-bold">{profile.profile_ready ? '個人設定' : '設定個人資料'}</h1>
         <div className="profile-identity">
           {avatar ? <img src={avatar} alt="頭像預覽" className="pixelated aspect-square w-full rounded-xl object-cover" /> :
             <span aria-label="頭像預覽" className="grid aspect-square w-full place-items-center rounded-xl bg-slate-700 text-3xl font-bold">

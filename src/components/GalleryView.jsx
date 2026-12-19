@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
+import pixelCloseIcon from '../assets/pixel-close.png'
 import {
   fetchProfileBySlug,
   fetchWallItems,
@@ -22,7 +23,10 @@ export default function GalleryView({
   const [error, setError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState('')
   const artworkDialog = useRef(null)
+  const removeDialog = useRef(null)
 
   const loadGallery = async () => {
     setLoading(true)
@@ -67,14 +71,26 @@ export default function GalleryView({
     setWallItems((prev) => [newItem, ...prev])
   }
 
-  const handleRemoveItem = async (itemId) => {
-    if (!window.confirm('確定要從你的畫廊牆移除這幅畫嗎？')) return
+  function openRemoveDialog() {
+    setRemoveError('')
+    removeDialog.current.showModal()
+  }
+
+  const handleConfirmRemove = async (event) => {
+    event.preventDefault()
+    if (!selectedArtwork || removing) return
+    setRemoving(true)
+    setRemoveError('')
     try {
-      await removeWallItem(itemId)
+      await removeWallItem(selectedArtwork.id)
+      removeDialog.current.close()
       artworkDialog.current.close()
-      setWallItems((prev) => prev.filter((item) => item.id !== itemId))
+      setWallItems((prev) => prev.filter((item) => item.id !== selectedArtwork.id))
+      setSelectedId(null)
     } catch (err) {
-      alert(err.message || '移除失敗')
+      setRemoveError(err.message || '移除失敗，請再試一次。')
+    } finally {
+      setRemoving(false)
     }
   }
 
@@ -153,12 +169,18 @@ export default function GalleryView({
                 aria-haspopup="dialog"
                 aria-label={`查看作品「${item.title}」`}
                 onClick={() => openArtwork(item.id)}
-                className="grid w-full cursor-pointer justify-items-center text-center hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300"
+                className="grid w-full cursor-pointer justify-items-center text-center transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-amber-300"
               >
                 <span className="gallery-frame" aria-hidden="true">
-                  <PixelPreview pixels={item.pixels} size="100%" />
+                  <span className="gallery-frame-art">
+                    <PixelPreview pixels={item.pixels} size="100%" />
+                  </span>
+                  <span className="gallery-frame-meta">
+                    <span className="w-full truncate text-xs font-bold leading-tight text-slate-900">
+                      {item.title}
+                    </span>
+                  </span>
                 </span>
-                <span className="max-w-full break-words text-sm font-bold [text-shadow:0_1px_3px_#020617,0_0_4px_#020617]">{item.title}</span>
               </button>
             </li>
           ))}
@@ -167,40 +189,84 @@ export default function GalleryView({
 
       <dialog ref={artworkDialog} onClose={() => setSelectedId(null)}
         aria-labelledby="gallery-artwork-title"
-        className="gallery-artwork-dialog rounded-2xl bg-slate-900 p-5 text-slate-100">
+        className="gallery-artwork-dialog text-slate-100">
         <h2 id="gallery-artwork-title" className="sr-only">{selectedArtwork?.title}</h2>
-        <form method="dialog" className="mb-3 flex justify-end">
-          <button type="submit" aria-label="關閉作品"
-            className="grid size-11 cursor-pointer place-items-center rounded-md border border-slate-500 bg-slate-800 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-amber-300">
-            <span className="pixel-close-icon" aria-hidden="true" />
-          </button>
-        </form>
         {selectedArtwork && (
-          <div className="grid gap-3">
-            <div className="gallery-frame mx-auto" role="img" aria-label={selectedArtwork.title}>
+          <div className="gallery-polaroid mx-auto">
+            <button
+              type="button"
+              aria-label="關閉作品"
+              onClick={() => artworkDialog.current.close()}
+              className="gallery-polaroid-close rounded-md hover:bg-slate-900/10 focus-visible:outline-2 focus-visible:outline-amber-400"
+            >
+              <img src={pixelCloseIcon} alt="" className="pixelated h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="gallery-polaroid-art" role="img" aria-label={selectedArtwork.title}>
               <PixelPreview pixels={selectedArtwork.pixels} size="100%" />
             </div>
-            <div className="text-sm text-slate-300">
-              {selectedArtwork.author ? (
-                <button type="button" className="flex min-w-0 items-center gap-2 text-left text-sky-200 underline"
-                  onClick={() => {
-                    artworkDialog.current.close()
-                    navigate(`/gallery/${encodeURIComponent(selectedArtwork.author.gallery_slug)}`)
-                  }}>
-                  {selectedArtwork.author.avatar_url && <img src={selectedArtwork.author.avatar_url} alt=""
-                    className="h-6 w-6 shrink-0 rounded-full object-cover" />}
-                  <span className="min-w-0 break-words">{selectedArtwork.author.display_name}</span>
-                </button>
-              ) : <span>匿名創作者</span>}
+            <div className="gallery-polaroid-message">
+              <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-1">
+                {selectedArtwork.message ? (
+                  <p className="w-full break-words text-xs font-medium leading-snug text-slate-900 sm:text-sm">
+                    {selectedArtwork.message}
+                  </p>
+                ) : null}
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                {selectedArtwork.author ? (
+                  <button
+                    type="button"
+                    className="flex min-w-0 items-center gap-1.5 text-left font-medium text-slate-900 underline hover:text-sky-700"
+                    onClick={() => {
+                      artworkDialog.current.close()
+                      navigate(`/gallery/${encodeURIComponent(selectedArtwork.author.gallery_slug)}`)
+                    }}
+                  >
+                    {selectedArtwork.author.avatar_url && (
+                      <img
+                        src={selectedArtwork.author.avatar_url}
+                        alt=""
+                        className="h-4 w-4 shrink-0 rounded-full object-cover sm:h-5 sm:w-5"
+                      />
+                    )}
+                    <span className="min-w-0 truncate">{selectedArtwork.author.display_name}</span>
+                  </button>
+                ) : (
+                  <span className="text-slate-700">匿名創作者</span>
+                )}
+                {isOwnGallery && (
+                  <button
+                    type="button"
+                    onClick={openRemoveDialog}
+                    className="flex shrink-0 items-center gap-1 font-medium text-rose-700 underline hover:text-rose-900"
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                    <span>從畫廊移除</span>
+                  </button>
+                )}
+              </div>
             </div>
-            {isOwnGallery && (
-              <button type="button" onClick={() => handleRemoveItem(selectedArtwork.id)}
-                className="flex w-fit items-center gap-2 text-sm text-rose-200 underline">
-                <Trash2 size={16} aria-hidden="true" />從畫廊移除
-              </button>
-            )}
           </div>
         )}
+      </dialog>
+
+      <dialog ref={removeDialog} aria-labelledby="remove-artwork-title" aria-describedby="remove-artwork-impact"
+        onCancel={event => { if (removing) event.preventDefault() }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 sm:p-6">
+        <form onSubmit={handleConfirmRemove} className="grid gap-4" aria-busy={removing}>
+          <h2 id="remove-artwork-title" className="text-lg font-bold">移除畫廊作品</h2>
+          <p id="remove-artwork-impact" className="break-words text-sm leading-relaxed text-slate-200">
+            確定要將「{selectedArtwork?.title}」從你的畫廊牆移除嗎？移除後將無法復原。
+          </p>
+          {removeError && <p role="alert" className="text-sm text-rose-300">{removeError}</p>}
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className="secondary" disabled={removing} onClick={() => removeDialog.current.close()}>取消</button>
+            <button type="submit" disabled={removing}
+              className="rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-600">
+              {removing ? '移除中…' : '確認移除'}
+            </button>
+          </div>
+        </form>
       </dialog>
 
       <HangArtworkModal

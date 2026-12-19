@@ -89,9 +89,9 @@ export default function ExploreView({ user, profile, navigate, onRequireLogin })
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <h1 className="mb-4 w-fit rounded-xl bg-slate-900/90 px-3 py-2 font-bold">探索畫廊</h1>
       <div className="mb-8 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-6 sm:p-8">
         <div className="max-w-2xl">
-          <h1 className="sr-only">探索畫廊</h1>
           <form role="search" aria-label="搜尋畫廊" onSubmit={searchById}>
             <label htmlFor="gallery-id-search" className="sr-only">搜尋用戶 ID</label>
             <div className="flex flex-wrap gap-2">

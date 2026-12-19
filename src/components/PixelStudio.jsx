@@ -253,31 +253,26 @@ export default function PixelStudio({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      {!avatarMode && <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-white">
-            {editingArtwork ? `編輯畫稿：${editingArtwork.title}` : '32×32 像素畫室'}
+      {!avatarMode && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="w-fit rounded-xl bg-slate-900/90 px-3 py-2 font-bold">
+            {editingArtwork ? `編輯畫稿：${editingArtwork.title}` : '像素畫室'}
           </h1>
-          <p className="text-sm text-slate-400">
-            畫完存入「我的畫稿背包」，就能點進別人的專屬畫廊連結掛上去交換囉！
-          </p>
+          {editingArtwork && (
+            <button
+              type="button"
+              onClick={() => {
+                onClearEditing()
+                setPixels(createEmptyPixels())
+                setTitle('')
+              }}
+              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            >
+              取消編輯，改畫新圖
+            </button>
+          )}
         </div>
-        {editingArtwork && (
-          <button
-            type="button"
-            onClick={() => {
-              onClearEditing()
-              setPixels(createEmptyPixels())
-              setTitle('')
-            }}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
-          >
-            取消編輯，改畫新圖
-          </button>
-        )}
-      </div>
-
-      }
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* 左側：32x32 畫布與工具列 */}
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6">
@@ -458,7 +453,6 @@ export default function PixelStudio({
               maxLength={30}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="例如：勇者史萊姆"
               className="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
             />
             </>}
