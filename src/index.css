@@ -24,6 +24,11 @@
 
 @layer base {
   html { font-family: var(--font-sans); font-synthesis: none; }
+  :root { --pixel-ink: #05070d; --pixel-edge: #64748b; }
+  input, textarea, select { border-radius: 3px !important; }
+  .rounded-full { border-radius: 50% !important; }
+  [class*="rounded-"]:not(img):not(canvas):not(.rounded-full) { border-radius: 3px !important; }
+  [class*="rounded-2xl"], [class*="rounded-3xl"] { box-shadow: 2px 0 var(--pixel-ink), -2px 0 var(--pixel-ink), 0 2px var(--pixel-ink), 0 -2px var(--pixel-ink); }
 }
 
 @layer utilities {
@@ -43,15 +48,15 @@
   }
 }
 
-.primary, .secondary { padding: .55rem .85rem; border-radius: .6rem; cursor: pointer; }
+.primary, .secondary { padding: .55rem .85rem; border-radius: 3px; cursor: pointer; box-shadow: 2px 0 #05070d, -2px 0 #05070d, 0 2px #05070d, 0 -2px #05070d; }
 .primary { background: #fbbf24; color: #0f172a; font-weight: 700; }
 .secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
 .secondary[aria-pressed=true] { border-color: #fbbf24; }
 button:disabled { opacity: .55; cursor: default; }
-.drawer, .picker { color: #f1f5f9; background: #0f172a; padding: 1.25rem; border: 1px solid #334155; }
+.drawer, .picker { color: #f1f5f9; background: #0f172a; padding: 1.25rem; border: 3px solid #64748b; border-radius: 4px; box-shadow: 3px 0 #05070d, -3px 0 #05070d, 0 3px #05070d, 0 -3px #05070d; }
 dialog::backdrop { background: rgb(2 6 23 / .7); }
 .drawer { margin: 0; width: min(19rem, 85vw); height: 100dvh; max-height: 100dvh; }
-.nav-page { display: flex; align-items: center; gap: .65rem; padding: .35rem .65rem; border-radius: .5rem; }
+.nav-page { display: flex; align-items: center; gap: .65rem; padding: .35rem .65rem; border-radius: 3px; }
 .nav-icon { width: 2.5rem; height: 2.5rem; object-fit: contain; flex: none; transform: scale(1.3); }
 .profile-identity { display: grid; grid-template-columns: clamp(4.4rem, 20vw, 9rem) minmax(0, 1fr); gap: clamp(.65rem, 3vw, 1.5rem); }
 .profile-id-row { display: flex; align-items: center; gap: .5rem; }
@@ -85,14 +90,14 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
   position: absolute;
   inset: .4rem 0;
   border: 1px solid rgb(148 163 184 / .24);
-  border-radius: .45rem;
+  border-radius: 0;
   background: rgb(148 163 184 / .09);
   pointer-events: none;
   content: '';
 }
 .nav-copy-link:hover::before, .nav-copy-link:focus-visible::before { background: rgb(148 163 184 / .18); }
-.picker { margin: auto; width: min(23rem, 94vw); border-radius: 1rem; }
-.spectrum { flex: 1; aspect-ratio: 1; position: relative; touch-action: none; overflow: hidden; border-radius: .4rem; }
+.picker { margin: auto; width: min(23rem, 94vw); }
+.spectrum { flex: 1; aspect-ratio: 1; position: relative; touch-action: none; overflow: hidden; border-radius: 0; }
 .spectrum-colors { position: absolute; inset: 0; background: linear-gradient(to top, white, transparent), linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); }
 .pick-point { position: absolute; width: .85rem; height: .85rem; transform: translate(-50%,-50%); border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px black; }
 .brightness { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 1.5rem; border-radius: .3rem; }
@@ -152,6 +157,45 @@ dialog::backdrop { background: rgb(2 6 23 / .7); }
   color: #0f172a;
   text-align: center;
   overflow: hidden;
+}
+.backpack-card-art {
+  position: absolute;
+  top: 14%;
+  left: 15%;
+  right: 19%;
+  height: 54%;
+  display: grid;
+  place-items: center;
+}
+.backpack-card-pixel {
+  width: min(100%, 9rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.backpack-notebook-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.78;
+  background: url('./assets/1a6d6014632488d6.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 0 #05070d) drop-shadow(-1px 0 #05070d) drop-shadow(0 1px #05070d) drop-shadow(0 -1px #05070d);
+}
+.backpack-notebook-title,
+.backpack-notebook-date,
+.backpack-notebook-actions {
+  position: absolute;
+  left: 14%;
+  right: 17%;
+}
+.backpack-notebook-title { top: 70%; }
+.backpack-notebook-date { top: 76%; }
+.backpack-notebook-actions { top: 83%; }
+.backpack-card-pixel canvas {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 1;
 }
 .gallery-artwork-dialog {
   margin: auto;

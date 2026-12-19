@@ -76,19 +76,19 @@ export default function BackpackView({
           {artworks.map((art) => (
             <div
               key={art.id}
-              className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4"
+              className="backpack-notebook-card"
             >
-              <div className="mb-3 flex justify-center rounded-xl bg-slate-950 p-4">
-                <div className="checkerboard rounded-md p-1">
+              <div className="backpack-card-art mb-3">
+                <div className="backpack-card-pixel">
                   <PixelPreview pixels={art.pixels} size={128} />
                 </div>
               </div>
-              <h3 className="truncate text-sm font-bold text-white">{art.title}</h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <h3 className="backpack-notebook-title truncate text-sm font-bold text-white">{art.title}</h3>
+              <p className="backpack-notebook-date mt-0.5 text-[11px] text-slate-500">
                 建立於 {new Date(art.created_at).toLocaleDateString('zh-TW')}
               </p>
 
-              <div className="mt-3 flex items-center gap-1.5 border-t border-slate-800 pt-3">
+              <div className="backpack-notebook-actions mt-3 flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => onEditInStudio(art)}
